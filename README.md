@@ -45,3 +45,6 @@ The API is then available on http://localhost:8081
     kind load docker-image ridesure-policy-service:local --name <your-cluster-name>
     kubectl apply -f k8s/
     kubectl port-forward -n ridesure svc/policy-service 8083:80
+    Postgres data is stored on a PersistentVolumeClaim, so it survives pod restarts
+
+

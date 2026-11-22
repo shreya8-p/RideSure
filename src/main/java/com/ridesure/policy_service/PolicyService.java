@@ -11,10 +11,13 @@ public class PolicyService {
 
     private final PolicyRepository policyRepository;
     private final PremiumCalculator premiumCalculator;
+    private final BillingClient billingClient;
 
-    public PolicyService(PolicyRepository policyRepository, PremiumCalculator premiumCalculator) {
+    public PolicyService(PolicyRepository policyRepository, PremiumCalculator premiumCalculator,
+                         BillingClient billingClient) {
         this.policyRepository = policyRepository;
         this.premiumCalculator = premiumCalculator;
+        this.billingClient = billingClient;
     }
 
     @Transactional
@@ -34,7 +37,8 @@ public class PolicyService {
     @Transactional
     public Policy activate(UUID id) {
         Policy policy = getPolicy(id);
-        policy.activate(); // saved automatically when the transaction ends
+        policy.activate();
+        billingClient.createInvoice(policy); // if this throws, the transaction rolls back
         return policy;
     }
 
