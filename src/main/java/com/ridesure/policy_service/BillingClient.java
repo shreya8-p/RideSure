@@ -35,7 +35,7 @@ public class BillingClient {
                     .body(body)
                     .retrieve()
                     .toBodilessEntity();
-        } catch (RestClientException e) {
+        } catch (Exception e) {
             throw new BillingUnavailableException("Billing service is unavailable, please try again later");
         }
     }

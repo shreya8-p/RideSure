@@ -28,4 +28,9 @@ public class GlobalExceptionHandler {
                 .collect(Collectors.joining(", "));
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, message);
     }
+
+    @ExceptionHandler(BillingUnavailableException.class)
+    public ProblemDetail handleBillingDown(BillingUnavailableException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+    }
 }
