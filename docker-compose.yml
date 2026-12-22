@@ -17,18 +17,54 @@ services:
       timeout: 3s
       retries: 10
 
+  billing-db:
+    image: postgres:16
+    container_name: billing-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: billing_db
+      POSTGRES_USER: ridesure
+      POSTGRES_PASSWORD: ridesure
+    ports:
+      - "5435:5432"
+    volumes:
+      - billing-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ridesure -d billing_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  billing-service:
+    build: ./billing-service
+    container_name: billing-service
+    depends_on:
+      billing-db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://billing-db:5432/billing_db
+      DB_USER: ridesure
+      DB_PASSWORD: ridesure
+      SERVER_PORT: "8080"
+    ports:
+      - "8090:8080"
+
   policy-service:
     build: .
     container_name: policy-service
     depends_on:
       policy-db:
         condition: service_healthy
+      billing-service:
+        condition: service_started
     environment:
       DB_URL: jdbc:postgresql://policy-db:5432/policy_db
       DB_USER: ridesure
       DB_PASSWORD: ridesure
+      BILLING_URL: http://billing-service:8080
     ports:
       - "8081:8080"
 
 volumes:
   policy-data:
+  billing-data:
