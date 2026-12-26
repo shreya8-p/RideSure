@@ -35,6 +35,8 @@ spec:
                 secretKeyRef:
                   name: policy-db-secret
                   key: POSTGRES_PASSWORD
+            - name: BILLING_URL
+              value: http://billing-service
           startupProbe:
             httpGet:
               path: /actuator/health/liveness
