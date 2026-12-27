@@ -24,5 +24,11 @@ jobs:
       - name: Make the Maven wrapper executable
         run: chmod +x mvnw
 
-      - name: Build and run tests
+      - name: Build and test policy-service
         run: ./mvnw -B verify
+
+      - name: Build and test billing-service
+        working-directory: billing-service
+        run: |
+          chmod +x mvnw
+          ./mvnw -B verify
